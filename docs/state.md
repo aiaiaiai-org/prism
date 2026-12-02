@@ -81,4 +81,8 @@ The service stamps every version with its own clock; a time from a source belong
 
 Configuration: `PRISM_STATE_SOCKET` (the socket path) and the standard `PGHOST` (normally the database's socket directory), `PGPORT`, `PGUSER` and `PGDATABASE`. The role needs no password; none of these is a secret.
 
+## Deployment
+
+`aiaiaiai-org/infra` runs two workloads on `edge-dev-1`: `prism-state-postgres`, whose TCP stays inside its container, and `prism-state`. They share one socket volume and nothing else: the database's socket is mounted by `prism-state` alone, and the service's own socket is meant for the hub. The image is `ghcr.io/aiaiaiai-org/prism:<commit>`, published and attested by `Publish image` after Full CI on `master`. Neither workload has a secret. Each deploy is a separate, explicitly authorized step.
+
 <!-- © 2026 aiaiaiai · aiaiaiai.org -->
