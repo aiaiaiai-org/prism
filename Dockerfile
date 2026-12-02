@@ -15,4 +15,4 @@ FROM debian:bookworm-slim
 RUN useradd --system --no-create-home --uid 1927 prism
 COPY --from=build /src/target/release/prism-state /usr/local/bin/prism-state
 USER prism
-ENTRYPOINT ["/usr/local/bin/prism-state"]
+CMD ["prism-state"]

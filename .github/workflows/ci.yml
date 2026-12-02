@@ -79,5 +79,5 @@ jobs:
         run: docker build --tag prism-state:ci .
       - name: The image starts and refuses to run without its configuration
         run: |
-          if docker run --rm prism-state:ci 2>err; then echo "started without configuration"; exit 1; fi
+          if docker run --rm prism-state:ci prism-state 2>err; then echo "started without configuration"; exit 1; fi
           grep -q "PRISM_STATE_SOCKET is required" err
