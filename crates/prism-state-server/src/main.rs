@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! `prism-state`: serves records on the Unix socket named by PRISM_STATE_SOCKET, stored in the
-//! PostgreSQL named by PRISM_STATE_DATABASE (a connection string, normally a socket directory and a
-//! role that needs no password). Neither value is a secret.
+//! PostgreSQL named by the standard PGHOST (normally the database's socket directory), PGPORT,
+//! PGUSER and PGDATABASE. The role needs no password; none of these values is a secret.
 
 use std::os::unix::fs::PermissionsExt;
 
@@ -22,9 +22,7 @@ async fn main() {
 async fn run() -> Result<(), String> {
     let socket =
         std::env::var("PRISM_STATE_SOCKET").map_err(|_| "PRISM_STATE_SOCKET is required")?;
-    let database =
-        std::env::var("PRISM_STATE_DATABASE").map_err(|_| "PRISM_STATE_DATABASE is required")?;
-    let mut store = Store::connect(&database)
+    let mut store = Store::connect_with(&database_config()?)
         .await
         .map_err(|error| format!("database: {error}"))?;
     store
@@ -58,4 +56,17 @@ async fn run() -> Result<(), String> {
         })
         .await
         .map_err(|error| format!("server: {error}"))
+}
+
+fn database_config() -> Result<tokio_postgres::Config, String> {
+    let required = |name: &str| std::env::var(name).map_err(|_| format!("{name} is required"));
+    let mut config = tokio_postgres::Config::new();
+    config
+        .host(required("PGHOST")?)
+        .user(required("PGUSER")?)
+        .dbname(required("PGDATABASE")?);
+    if let Ok(port) = std::env::var("PGPORT") {
+        config.port(port.parse().map_err(|_| "PGPORT must be a port number")?);
+    }
+    Ok(config)
 }

@@ -79,6 +79,6 @@ The last three are final: they close every offer, and nothing happens to the rec
 
 The service stamps every version with its own clock; a time from a source belongs in the body. Errors name themselves: `not_found`, `stale_version`, `subject_taken`, `offer_closed`, `already_acted`, `record_ended`, `invalid_version`, `store_unavailable`.
 
-Configuration: `PRISM_STATE_SOCKET` (the socket path) and `PRISM_STATE_DATABASE` (a PostgreSQL connection string). Neither is a secret.
+Configuration: `PRISM_STATE_SOCKET` (the socket path) and the standard `PGHOST` (normally the database's socket directory), `PGPORT`, `PGUSER` and `PGDATABASE`. The role needs no password; none of these is a secret.
 
 <!-- © 2026 aiaiaiai · aiaiaiai.org -->

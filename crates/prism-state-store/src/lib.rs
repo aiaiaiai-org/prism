@@ -72,7 +72,12 @@ pub struct Store {
 impl Store {
     /// Connects and keeps the connection running on the current Tokio runtime.
     pub async fn connect(url: &str) -> Result<Self, StoreError> {
-        let (client, connection) = tokio_postgres::connect(url, NoTls).await?;
+        Self::connect_with(&url.parse()?).await
+    }
+
+    /// Connects with a prepared configuration, e.g. a socket directory, a role and a database.
+    pub async fn connect_with(config: &tokio_postgres::Config) -> Result<Self, StoreError> {
+        let (client, connection) = config.connect(NoTls).await?;
         tokio::spawn(async move {
             if let Err(error) = connection.await {
                 eprintln!("prism-state-store: connection ended: {error}");
