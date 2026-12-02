@@ -42,7 +42,9 @@ A processor reads information, returns a new version of it and forgets it. The h
 
 ## Not defined yet
 
-- the record format and its lineage;
+The record format is defined: see [`state.md`](state.md).
+
+
 - how a client registers its inputs, routes and output form;
 - how an action taken in a client (a button, a reply) re-enters as new information;
 - how state is stored and retired;
