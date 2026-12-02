@@ -63,4 +63,22 @@ The last three are final: they close every offer, and nothing happens to the rec
 
 `prism-state-store` keeps records in PostgreSQL under the `prism_state` schema. A write goes through the contract first and is refused unless the record is still at the version the writer saw. A read rebuilds the record and checks it again. Only open records are matched by key, and every stored version also enters one global order (`changes`) for whoever follows the state.
 
+## Service
+
+`prism-state` serves records over HTTP on a Unix socket, for the hub only. It opens no network port: the socket lives in a volume shared with the hub, and the database is reached through its own socket with a role that needs no password. No token or password exists for it.
+
+| Route | Does |
+| --- | --- |
+| `POST /v1/records` | Issue a record: `kind`, `subject`, `by`, `body`, `keys`, `offers`. Issuing the same one again returns it with 200. |
+| `GET /v1/records/{id}` | The record, every version and its current standing. |
+| `GET /v1/records?kind=&subject=` | The same, found by kind and subject. |
+| `POST /v1/records/{id}/versions` | Append: `expected` (the version the caller saw), `event`, `by`, and the content that changes or the `action`. |
+| `POST /v1/match` | Open records whose current keys include any of `keys`. |
+| `GET /v1/changes?after=&limit=` | Every stored version after `after`, in order. |
+| `GET /healthz` | Liveness. |
+
+The service stamps every version with its own clock; a time from a source belongs in the body. Errors name themselves: `not_found`, `stale_version`, `subject_taken`, `offer_closed`, `already_acted`, `record_ended`, `invalid_version`, `store_unavailable`.
+
+Configuration: `PRISM_STATE_SOCKET` (the socket path) and `PRISM_STATE_DATABASE` (a PostgreSQL connection string). Neither is a secret.
+
 <!-- © 2026 aiaiaiai · aiaiaiai.org -->

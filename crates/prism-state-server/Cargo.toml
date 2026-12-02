@@ -1,0 +1,33 @@
+# © 2026 aiaiaiai · aiaiaiai.org
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "prism-state-server"
+description = "The Prism state service: records over HTTP on a Unix socket, for the hub only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "prism-state"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+prism-state.workspace = true
+prism-state-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio = { workspace = true, features = ["net", "signal", "sync"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["sync"] }
+tokio-postgres.workspace = true
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true

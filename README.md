@@ -24,7 +24,7 @@ Clients such as `0xda-market/telegram-bot` or `0xda-market/trading-lab` are not 
 
 ## Status
 
-This repository holds the family's design and the record contract (`crates/prism-state`, see [`docs/state.md`](docs/state.md)); the service that keeps records comes next. The earlier publishing engine moved, with its history, to [`prism-publish`](https://github.com/aiaiaiai-org/prism-publish). The storage, the routing contract and how actions re-enter are not defined yet; see [`docs/ecosystem.md`](docs/ecosystem.md).
+This repository holds the family's design and the record contract (`crates/prism-state`, see [`docs/state.md`](docs/state.md)); `prism-state` serves them to the hub on a Unix socket. The earlier publishing engine moved, with its history, to [`prism-publish`](https://github.com/aiaiaiai-org/prism-publish). The storage, the routing contract and how actions re-enter are not defined yet; see [`docs/ecosystem.md`](docs/ecosystem.md).
 
 ## Documentation
 
