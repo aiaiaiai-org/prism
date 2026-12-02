@@ -59,4 +59,8 @@ The last three are final: they close every offer, and nothing happens to the rec
 - A stored record is checked again by every rule when it is read back.
 - The crate is pure: no clock, storage or network. Callers pass the time.
 
+## Storage
+
+`prism-state-store` keeps records in PostgreSQL under the `prism_state` schema. A write goes through the contract first and is refused unless the record is still at the version the writer saw. A read rebuilds the record and checks it again. Only open records are matched by key, and every stored version also enters one global order (`changes`) for whoever follows the state.
+
 <!-- © 2026 aiaiaiai · aiaiaiai.org -->
