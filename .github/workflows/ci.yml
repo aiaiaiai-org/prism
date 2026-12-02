@@ -15,7 +15,7 @@ jobs:
   correctness:
     name: Correctness
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -23,3 +23,24 @@ jobs:
           persist-credentials: false
       - name: Check the signature
         run: .github/scripts/check-signature.sh
+      - name: Install Rust
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked --workspace
+  msrv:
+    name: MSRV 1.85
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and test on the declared minimum
+        run: |
+          rustup toolchain install 1.85 --profile minimal
+          cargo +1.85 test --locked --workspace
