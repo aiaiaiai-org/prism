@@ -8,6 +8,7 @@ Repository boundaries are ownership boundaries, not deployment choices.
 | --- | --- | --- |
 | `prism` | The operational state of information and its lineage | Processing, routing, formatting, transports |
 | `prism-signal` | Admitting outside evidence as normalized information | What is done with it afterwards |
+| `prism-geo` | Position primitives: coordinates to a grid cell, cell to cell, distance on the globe; coordinates are not kept | What a cell means, who is in it, the resolution (the caller names it), maps, persistence |
 | `prism-hub` | The route: which component handles the information next | Any information; it keeps no state of its own |
 | `prism-ai` | Intelligent refinement of information, and the record that it was refined | Delivery, routing |
 | `prism-porter` | Formatting a result for one client | Content decisions, transports |

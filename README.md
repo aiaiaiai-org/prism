@@ -12,6 +12,7 @@ Clients differ completely in what they need. A Telegram bot, a mini app, a signa
 | --- | --- |
 | `prism` | Operational state: the information being processed, and how it changes. |
 | `prism-signal` | Gateway: normalizes what comes in from outside sources. |
+| `prism-geo` | Position and map primitives: coordinates to a grid cell, cell to cell, distance on the globe. |
 | `prism-hub` | Orchestrator: decides which component handles the information next. Owns nothing. |
 | `prism-ai` | Processing with intelligence: refines information and records that it did. |
 | `prism-porter` | Formatting: turns a result into what one client can show. |
