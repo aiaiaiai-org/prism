@@ -23,7 +23,10 @@ fn lower_word(bytes: &[u8], extra: &[u8]) -> bool {
 }
 
 fn kind_rule(value: &str) -> bool {
-    value.split('.').count() >= 2 && value.split('.').all(|part| lower_word(part.as_bytes(), b"-"))
+    value.split('.').count() >= 2
+        && value
+            .split('.')
+            .all(|part| lower_word(part.as_bytes(), b"-"))
 }
 
 fn offer_rule(value: &str) -> bool {
