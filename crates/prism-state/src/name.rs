@@ -22,6 +22,18 @@ fn lower_word(bytes: &[u8], extra: &[u8]) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || extra.contains(b))
 }
 
+fn kind_rule(value: &str) -> bool {
+    value.split('.').count() >= 2 && value.split('.').all(|part| lower_word(part.as_bytes(), b"-"))
+}
+
+fn offer_rule(value: &str) -> bool {
+    lower_word(value.as_bytes(), b"_")
+}
+
+fn origin_rule(value: &str) -> bool {
+    lower_word(value.as_bytes(), b"-.")
+}
+
 fn visible(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|b| b.is_ascii_graphic())
 }
@@ -68,27 +80,49 @@ macro_rules! name {
 name!(
     /// What a record is, as dot-separated lowercase words with at least two parts, e.g. `market.position`.
     /// A client chooses its kinds when it registers; the family attaches no meaning to them.
-    Kind, "kind", 64,
-    |v| v.split('.').count() >= 2 && v.split('.').all(|part| lower_word(part.as_bytes(), b"-")),
+    Kind,
+    "kind",
+    64,
+    kind_rule,
     "use two or more dot-separated lowercase words"
 );
 name!(
     /// What a record is about, unique within its kind. Opaque visible ASCII.
-    Subject, "subject", 128, visible, "use visible ASCII without spaces"
+    Subject,
+    "subject",
+    128,
+    visible,
+    "use visible ASCII without spaces"
 );
 name!(
     /// A value a subscription can match. Opaque visible ASCII.
-    Key, "key", 128, visible, "use visible ASCII without spaces"
+    Key,
+    "key",
+    128,
+    visible,
+    "use visible ASCII without spaces"
 );
 name!(
     /// One action a record offers, e.g. `follow`.
-    OfferId, "offer", 32, |v| lower_word(v.as_bytes(), b"_"), "use a lowercase word with digits or underscores"
+    OfferId,
+    "offer",
+    32,
+    offer_rule,
+    "use a lowercase word with digits or underscores"
 );
 name!(
     /// The component that produced a version, e.g. `prism-signal` or a client's registered name.
-    Origin, "origin", 64, |v| lower_word(v.as_bytes(), b"-."), "use a lowercase word with digits, dots or hyphens"
+    Origin,
+    "origin",
+    64,
+    origin_rule,
+    "use a lowercase word with digits, dots or hyphens"
 );
 name!(
     /// Who took an action. An opaque reference the client owns; never a name or a chat id in clear.
-    Actor, "actor", 128, visible, "use visible ASCII without spaces"
+    Actor,
+    "actor",
+    128,
+    visible,
+    "use visible ASCII without spaces"
 );
