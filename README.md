@@ -15,6 +15,7 @@ Clients differ completely in what they need. A Telegram bot, a mini app, a signa
 | `prism-geo` | Position and map primitives: coordinates to a grid cell, cell to cell, distance on the globe. |
 | `prism-hub` | Orchestrator: decides which component handles the information next. Owns nothing. |
 | `prism-ai` | Processing with intelligence: refines information and records that it did. |
+| `prism-mail` | Message processing and delivery. |
 | `prism-porter` | Formatting: turns a result into what one client can show. |
 | `prism-bot` | Templates and protocols for bot-style interfaces. |
 | `prism-publish` | Publishing through third-party services. |

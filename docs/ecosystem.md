@@ -11,6 +11,7 @@ Repository boundaries are ownership boundaries, not deployment choices.
 | `prism-geo` | Position primitives: coordinates to a grid cell, cell to cell, distance on the globe; coordinates are not kept | What a cell means, who is in it, the resolution (the caller names it), maps, persistence |
 | `prism-hub` | The route: which component handles the information next | Any information; it keeps no state of its own |
 | `prism-ai` | Intelligent refinement of information, and the record that it was refined | Delivery, routing |
+| `prism-mail` | Processing and delivery of messages | Accounts, the route, formatting for a client |
 | `prism-porter` | Formatting a result for one client | Content decisions, transports |
 | `prism-bot` | Templates and protocols for bot-style interfaces | Logic and content: it is interface only |
 | `prism-publish` | Publishing through third-party services | Accounts and scheduling decisions |
