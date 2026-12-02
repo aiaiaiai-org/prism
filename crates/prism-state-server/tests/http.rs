@@ -146,6 +146,7 @@ async fn a_record_is_issued_acted_on_once_and_followed_in_order() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn bad_input_and_closed_offers_are_named() {
+    let _lock = DATABASE.lock().await;
     let Some(app) = app(T0 + Duration::minutes(20)).await else {
         return;
     };
