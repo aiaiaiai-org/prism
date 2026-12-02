@@ -12,7 +12,8 @@ RUN cargo build --locked --release -p prism-state-server
 
 FROM debian:bookworm-slim
 # The same uid as the hub, so the socket can stay owner-and-group only and the hub can still open it.
-RUN useradd --system --no-create-home --uid 1927 prism
+RUN useradd --system --no-create-home --uid 1927 prism \
+    && install -d -o prism -m 0750 /run/prism-state
 COPY --from=build /src/target/release/prism-state /usr/local/bin/prism-state
 USER prism
-ENTRYPOINT ["/usr/local/bin/prism-state"]
+CMD ["prism-state"]

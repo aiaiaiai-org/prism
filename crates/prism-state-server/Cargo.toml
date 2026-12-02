@@ -23,6 +23,7 @@ serde.workspace = true
 serde_json.workspace = true
 time.workspace = true
 tokio = { workspace = true, features = ["net", "signal", "sync"] }
+tokio-postgres.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["sync"] }
