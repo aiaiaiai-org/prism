@@ -7,26 +7,18 @@ The [engineering principles](docs/engineering-principles.md) are normative.
 ## Local checks
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-cargo test --locked --workspace --all-features
-cargo run --locked -p xtask -- check
+.github/scripts/check-signature.sh
 ```
 
-Run `cargo run -p xtask -- write` only for an intentional protocol change. Review generated schema diffs and add a migration note for every breaking pre-1.0 contract change.
-
-Full CI also checks the declared Rust 1.85 minimum supported version. `xtask check` validates generated contracts and repository copyright rules.
+It verifies that every authored Markdown, YAML and shell file carries the canonical aiaiaiai signature.
 
 ## Pull requests
 
 - branch from `master` with `feature/` or `fix/`;
 - keep one coherent task per branch and pull request;
 - open as Draft and require Full CI to pass;
-- never add live provider calls to required CI;
 - keep merge and deployment separate;
-- never commit tokens, unsafe provider payloads, or unreduced live responses.
-
-Provider adapters own provider HTTP, OAuth, native validation, and native error mapping. Provider-neutral behavior belongs in core contracts.
+- never commit tokens or unreduced live responses.
 
 Every material pull request must identify the owning object or module, the focused port, the injected implementations, and the tests that prove substitution.
 

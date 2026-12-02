@@ -14,7 +14,7 @@ The first year stays the year of initial copyrightable authorship. Extend the ye
 
 ## Repository license
 
-The repository license is Apache-2.0. Authored Rust, TOML, and YAML files use the canonical signature followed by:
+The repository license is Apache-2.0. Authored YAML and shell files use the canonical signature followed by:
 
 ```text
 SPDX-License-Identifier: Apache-2.0
@@ -26,7 +26,7 @@ SPDX-License-Identifier: Apache-2.0
 
 | Material | Treatment |
 | --- | --- |
-| Authored Rust, TOML, and YAML | Copyright + SPDX header at the top |
+| Authored YAML and shell | Copyright + SPDX header at the top |
 | Authored Markdown | Non-rendering canonical footer |
 | Generated JSON Schema | No injected comment |
 | JSON fixtures | No comments |
