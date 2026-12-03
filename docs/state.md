@@ -81,8 +81,25 @@ The service stamps every version with its own clock; a time from a source belong
 
 Configuration: `PRISM_STATE_SOCKET` (the socket path) and the standard `PGHOST` (normally the database's socket directory), `PGPORT`, `PGUSER` and `PGDATABASE`. The role needs no password; none of these is a secret.
 
+## Hub
+
+The hub is the only client of the service and the only way in for everyone else. A client authenticates to the hub, never to this service. With `records:write` it can:
+
+| Hub route | Does |
+| --- | --- |
+| `POST /api/v1/records` | Issue a record. The hub stamps who brought it (`client-<principal>`); the client cannot name another source. |
+| `POST /api/v1/records/revise` | Supersede, resolve, expire or retract one of the client's own records. Another client's record is reported as not found. |
+| `POST /api/v1/records/act` | The issuing client reports that a person took an offer. The hub adds the `acted` version itself, from `prism-hub`. |
+
+The hub reaches the service through `PRISM_STATE_SOCKET`. Without it the routes do not exist, and with it but without a running service they answer 503. Offers also travel in a delivery (`offers` on `private-delivery`), so the client's own interface can draw them; the hub never reads what a reference means.
+
 ## Deployment
 
-`aiaiaiai-org/infra` runs two workloads on `edge-dev-1`: `prism-state-postgres`, whose TCP stays inside its container, and `prism-state`. They share one socket volume and nothing else: the database's socket is mounted by `prism-state` alone, and the service's own socket is meant for the hub. The image is `ghcr.io/aiaiaiai-org/prism:<commit>`, published and attested by `Publish image` after Full CI on `master`. Neither workload has a secret. Each deploy is a separate, explicitly authorized step.
+`aiaiaiai-org/infra` defines two workloads on `edge-dev-1`: `prism-state-postgres`, whose TCP stays inside its container, and `prism-state`. Two socket volumes carry all contact, and nothing else is shared:
+
+- `prism-state-db-socket` joins the database and the service: the database's socket, reached by a role that needs no password;
+- `prism-state-socket` joins the service and `prism-hub`: the service's own socket, which is how the hub is told apart from everything else on the network.
+
+The image is `ghcr.io/aiaiaiai-org/prism:<commit>`, published and attested by `Publish image` after Full CI on `master`. Neither workload has a secret. Each deploy is a separate, explicitly authorized step; until it is made the contracts are only definitions.
 
 <!-- © 2026 aiaiaiai · aiaiaiai.org -->
