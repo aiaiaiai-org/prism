@@ -143,7 +143,13 @@ impl Store {
             let (id, existing) = find_in(&tx, record.kind(), record.subject())
                 .await?
                 .ok_or(StoreError::NotFound)?;
-            return if existing.versions().first() == Some(&first) {
+            let original = &existing.versions()[0];
+            // The server stamps each request. Compare the retry using the original issue time.
+            let retry = Version {
+                at: original.at,
+                ..first
+            };
+            return if original == &retry {
                 Ok(Issued::Existing(id))
             } else {
                 Err(StoreError::SubjectTaken(id))

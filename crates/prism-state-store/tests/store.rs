@@ -39,10 +39,14 @@ async fn store() -> Option<Store> {
 }
 
 fn record(subject: &str, keys: &[&str]) -> Record {
+    record_at(subject, keys, T0)
+}
+
+fn record_at(subject: &str, keys: &[&str], at: OffsetDateTime) -> Record {
     Record::issue(
         Kind::new("example.position").unwrap(),
         Subject::new(subject).unwrap(),
-        T0,
+        at,
         Origin::new("client-a").unwrap(),
         json!({"side": "long"}).as_object().cloned().unwrap(),
         keys.iter().map(|key| Key::new(*key).unwrap()).collect(),
@@ -75,7 +79,10 @@ async fn issue_is_idempotent_and_a_different_first_version_is_refused() {
         other => panic!("expected a new record, got {other:?}"),
     };
     assert_eq!(
-        store.issue(&record("s-1", &["a"])).await.unwrap(),
+        store
+            .issue(&record_at("s-1", &["a"], T0 + Duration::seconds(5)))
+            .await
+            .unwrap(),
         Issued::Existing(id)
     );
     assert!(
