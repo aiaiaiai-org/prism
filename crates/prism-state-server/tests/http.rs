@@ -159,26 +159,14 @@ async fn a_change_can_be_read_as_its_exact_immutable_version() {
     .await;
     assert_eq!(status, StatusCode::OK);
 
-    let (status, first) = call(
-        &app,
-        "GET",
-        &format!("/v1/records/{id}/versions/1"),
-        None,
-    )
-    .await;
+    let (status, first) = call(&app, "GET", &format!("/v1/records/{id}/versions/1"), None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(first["kind"], "example.position");
     assert_eq!(first["subject"], "t-1/p-7");
     assert_eq!(first["issued_by"], "client-a");
     assert_eq!(first["version"], issued["record"]["versions"][0]);
 
-    let (status, second) = call(
-        &app,
-        "GET",
-        &format!("/v1/records/{id}/versions/2"),
-        None,
-    )
-    .await;
+    let (status, second) = call(&app, "GET", &format!("/v1/records/{id}/versions/2"), None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(second["version"]["event"], "superseded");
     assert_eq!(second["version"]["body"]["size"], "2");
