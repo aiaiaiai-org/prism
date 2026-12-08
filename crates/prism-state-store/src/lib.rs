@@ -49,6 +49,15 @@ pub struct Entry {
     pub event: Event,
 }
 
+/// One version of a record, read on its own.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StoredVersion {
+    pub kind: Kind,
+    pub subject: Subject,
+    pub issued_by: Origin,
+    pub version: Version,
+}
+
 /// What `issue` did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Issued {
@@ -167,6 +176,39 @@ impl Store {
         let record = load_in(&tx, id, false).await?;
         tx.commit().await?;
         Ok(record)
+    }
+
+    /// One stored version with what it belongs to, read by itself: the rest of the record's
+    /// history is not loaded. `issued_by` is the origin the first version was written with.
+    pub async fn load_version(
+        &mut self,
+        id: RecordId,
+        number: u32,
+    ) -> Result<StoredVersion, StoreError> {
+        let Ok(number) = i32::try_from(number) else {
+            return Err(StoreError::NotFound);
+        };
+        let row = self
+            .client
+            .query_opt(
+                &format!(
+                    "SELECT r.kind, r.subject, v.doc, f.doc -> 'by'
+                     FROM {SCHEMA}.records r
+                     JOIN {SCHEMA}.versions v ON v.record_id = r.id AND v.number = $2
+                     JOIN {SCHEMA}.versions f ON f.record_id = r.id AND f.number = 1
+                     WHERE r.id = $1"
+                ),
+                &[&id.0, &number],
+            )
+            .await?
+            .ok_or(StoreError::NotFound)?;
+        let corrupt = |error: &dyn std::fmt::Display| StoreError::Corrupt(error.to_string());
+        Ok(StoredVersion {
+            kind: Kind::new(row.get::<_, String>(0)).map_err(|error| corrupt(&error))?,
+            subject: Subject::new(row.get::<_, String>(1)).map_err(|error| corrupt(&error))?,
+            version: serde_json::from_value(row.get(2)).map_err(|error| corrupt(&error))?,
+            issued_by: serde_json::from_value(row.get(3)).map_err(|error| corrupt(&error))?,
+        })
     }
 
     pub async fn find(

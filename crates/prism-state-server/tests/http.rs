@@ -171,6 +171,16 @@ async fn a_change_can_be_read_as_its_exact_immutable_version() {
     assert_eq!(second["version"]["event"], "superseded");
     assert_eq!(second["version"]["body"]["size"], "2");
 
+    let (status, error) = call(
+        &app,
+        "GET",
+        &format!("/v1/records/{}/versions/1", id + 1000),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(error["error"], "not_found");
+
     for number in [0, 3] {
         let (status, error) = call(
             &app,

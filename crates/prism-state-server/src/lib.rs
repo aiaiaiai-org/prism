@@ -172,18 +172,18 @@ async fn load_version(
     State(app): State<App>,
     Path((id, number)): Path<(i64, u32)>,
 ) -> Result<Json<Value>, Failure> {
-    let record = app.store.lock().await.load(RecordId(id)).await?;
-    let version = record
-        .versions()
-        .iter()
-        .find(|version| version.number == number)
-        .ok_or(StoreError::NotFound)?;
+    let stored = app
+        .store
+        .lock()
+        .await
+        .load_version(RecordId(id), number)
+        .await?;
     Ok(Json(json!({
         "id": id,
-        "kind": record.kind(),
-        "subject": record.subject(),
-        "issued_by": &record.versions()[0].by,
-        "version": version
+        "kind": stored.kind,
+        "subject": stored.subject,
+        "issued_by": stored.issued_by,
+        "version": stored.version
     })))
 }
 
