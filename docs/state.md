@@ -72,6 +72,7 @@ The last three are final: they close every offer, and nothing happens to the rec
 | `POST /v1/records` | Issue a record: `kind`, `subject`, `by`, `body`, `keys`, `offers`. Issuing the same one again returns it with 200. |
 | `GET /v1/records/{id}` | The record, every version and its current standing. |
 | `GET /v1/records?kind=&subject=` | The same, found by kind and subject. |
+| `GET /v1/records/{id}/versions/{number}` | Read one immutable version by record id and version number, with kind, subject and issuing origin. Unknown versions are 404. |
 | `POST /v1/records/{id}/versions` | Append: `expected` (the version the caller saw), `event`, `by`, and the content that changes or the `action`. |
 | `POST /v1/match` | Open records whose current keys include any of `keys`. |
 | `GET /v1/changes?after=&limit=` | Every stored version after `after`, in order. |
