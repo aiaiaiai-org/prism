@@ -43,6 +43,7 @@ pub fn router(store: Store, clock: Clock) -> Router {
         .route("/v1/records", post(issue).get(find))
         .route("/v1/records/{id}", get(load))
         .route("/v1/records/{id}/versions", post(append))
+        .route("/v1/records/{id}/versions/{number}", get(load_version))
         .route("/v1/match", post(matching))
         .route("/v1/changes", get(changes))
         .layer(DefaultBodyLimit::max(MAX_REQUEST_BYTES))
@@ -164,6 +165,26 @@ async fn find(
 async fn load(State(app): State<App>, Path(id): Path<i64>) -> Result<Json<Value>, Failure> {
     let record = app.store.lock().await.load(RecordId(id)).await?;
     Ok(Json(view(RecordId(id), &record, (app.clock)())))
+}
+
+/// Read exactly the version named by the change feed, not whatever is current now.
+async fn load_version(
+    State(app): State<App>,
+    Path((id, number)): Path<(i64, u32)>,
+) -> Result<Json<Value>, Failure> {
+    let record = app.store.lock().await.load(RecordId(id)).await?;
+    let version = record
+        .versions()
+        .iter()
+        .find(|version| version.number == number)
+        .ok_or(StoreError::NotFound)?;
+    Ok(Json(json!({
+        "id": id,
+        "kind": record.kind(),
+        "subject": record.subject(),
+        "issued_by": &record.versions()[0].by,
+        "version": version
+    })))
 }
 
 #[derive(Deserialize)]
