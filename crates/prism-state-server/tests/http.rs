@@ -145,6 +145,58 @@ async fn a_record_is_issued_acted_on_once_and_followed_in_order() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_change_can_be_read_as_its_exact_immutable_version() {
+    let _lock = DATABASE.lock().await;
+    let Some(app) = app(T0).await else { return };
+    let (_, issued) = call(&app, "POST", "/v1/records", Some(opening())).await;
+    let id = issued["id"].as_i64().unwrap();
+    let (status, _) = call(
+        &app,
+        "POST",
+        &format!("/v1/records/{id}/versions"),
+        Some(json!({"expected": 1, "event": "superseded", "by": "client-a", "body": {"side": "long", "size": "2"}})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, first) = call(
+        &app,
+        "GET",
+        &format!("/v1/records/{id}/versions/1"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(first["kind"], "example.position");
+    assert_eq!(first["subject"], "t-1/p-7");
+    assert_eq!(first["issued_by"], "client-a");
+    assert_eq!(first["version"], issued["record"]["versions"][0]);
+
+    let (status, second) = call(
+        &app,
+        "GET",
+        &format!("/v1/records/{id}/versions/2"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(second["version"]["event"], "superseded");
+    assert_eq!(second["version"]["body"]["size"], "2");
+
+    for number in [0, 3] {
+        let (status, error) = call(
+            &app,
+            "GET",
+            &format!("/v1/records/{id}/versions/{number}"),
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(error["error"], "not_found");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn bad_input_and_closed_offers_are_named() {
     let _lock = DATABASE.lock().await;
     let Some(app) = app(T0 + Duration::minutes(20)).await else {
