@@ -30,10 +30,30 @@ input ──► prism-signal ──► prism (state)
 
 A processor reads information, returns a new version of it and forgets it. The hub decides from the information's lineage what has already been done to it, for example that it has passed through `prism-ai`, and sends it on. The last step of a route is the porter, which gives the client the form it asked for.
 
+## Client boundary
+
+`prism-hubot` is a first-class Prism client, intended to be the most
+feature-complete reference bot. It is not a platform component, gateway for
+other clients, or privileged owner of shared Prism capabilities. It is a peer
+of `0x0sky/h-ua-bot` and future clients; these names are examples for readers,
+not a closed registry or a dependency of the family.
+
+Every client uses the same published, versioned Hub contracts and its own
+identity, explicit capability grants, configuration and lifecycle. A richer
+interface does not confer extra authority. Shared bot interface behavior belongs
+in `prism-bot`; client-specific behavior belongs in the client repository.
+Clients may consume shared interface libraries locally, but their access to
+shared platform services is through Hub, not another client.
+
+A client can be added, upgraded, replaced, paused or removed independently.
+No shared Prism capability or another client's operation may require Hubot (or
+any particular client) to be running. A client outage affects its own surface;
+shared processing and other authorized clients remain independent.
+
 ## Rules
 
-- Clients depend on the family only through the hub.
-- The family names no client: no product names, identifiers, channels or domain concepts in shared code, contracts or deployment. A client registers what it brings and what it wants; a tenth client never requires a change to the family.
+- Clients access shared platform services only through the hub; reusable interface libraries may be bundled locally.
+- The family names no client in shared implementation or runtime contracts: no hard-coded product names, identifiers, channels or domain concepts in shared code, contracts or platform deployment. A client registers what it brings and what it wants; a tenth client never requires a change to the family.
 - Information is never rewritten in place. Each step adds a new version that records what produced it.
 - Processors are stateless and independent: any one runs, is tested and is replaced without the others.
 - The hub holds no information and no business rule.
