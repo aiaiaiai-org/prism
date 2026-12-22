@@ -2,25 +2,39 @@
 
 Prism is the operational state of information in the Prism family: the live data every other component reads, refines and hands on.
 
-**input → prism (state) ← processors → formatted for the client**
+**target: input → Signal → Hub → processing / state → Hub → Publish → destination**
 
-Clients differ completely in what they need. A Telegram bot, a mini app, a signal relay and a trading assistant each ask for a different result, but all of them use the same family: one component admits information, others process it, one conducts the order, one formats the result. Prism holds the information while that happens.
+Clients differ completely in what they need. A Telegram bot, a mini app, a signal relay and a trading assistant each ask for a different result, but all of them use the same family: Signal admits information, Hub conducts the order, processors and Porter transform it, and Publish executes outbound publication. Prism holds the information while that happens.
 
 ## The family
 
 | Repository | Role |
 | --- | --- |
 | `prism` | Operational state: the information being processed, and how it changes. |
-| `prism-signal` | Gateway: normalizes what comes in from outside sources. |
+| `prism-signal` | Sole operational ingress: normalizes external observations and authenticated client requests. |
 | `prism-geo` | Position and map primitives: coordinates to a grid cell, cell to cell, distance on the globe. |
-| `prism-hub` | Orchestrator: decides which component handles the information next. Owns nothing. |
+| `prism-hub` | Sole intercomponent orchestrator: directs each step and records control-plane outcomes; never directly publishes in the target. |
 | `prism-ai` | Processing with intelligence: refines information and records that it did. |
-| `prism-mail` | Message processing and delivery. |
+| `prism-mail` | Mail intake and processing; existing direct delivery is transitional. |
 | `prism-porter` | Formatting: turns a result into what one client can show. |
 | `prism-bot` | Templates and protocols for bot-style interfaces. |
-| `prism-publish` | Publishing through third-party services. |
+| `prism-publish` | Sole target external publication transport and receipt producer. |
 
 Clients such as `0xda-market/telegram-bot` or `0xda-market/trading-lab` are not part of the family. They bring their own information and receive a result in their own form; the family contains no client names, identifiers or concepts.
+
+## Target boundaries
+
+All Prism siblings communicate through Hub, never each other. Client actions
+and external observations enter through Signal; Hub mediates state access,
+product analysis, AI/geo/mail processing and Porter presentation. Hub checks
+identity, managed-account grants and protected provider credentials with
+external identity authority `4x-ais`; only Publish receives the bounded
+execution material and calls the selected publishing provider, returning a
+receipt to Hub. Read-only client results are not external publications.
+
+Threads uses this route for new implementation. Current Telegram bot delivery,
+direct Hub APIs, legacy transports and credential storage remain transitional
+until each migration is validated. See the [target ecosystem contract](docs/ecosystem.md).
 
 ## Status
 
